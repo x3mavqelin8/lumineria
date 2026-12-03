@@ -198,6 +198,18 @@ export function initCardList({ getCards, openCardModal, onOwnedChange }) {
     image.alt = card.cardNumber || "カード画像";
     image.loading = "lazy";
 
+    // 画像が存在しない場合は、ブラウザ標準の壊れた画像アイコンではなく
+    // NO IMAGE をカード枠内に表示する
+    const noImageLabel = document.createElement("span");
+    noImageLabel.className = "no-image-label";
+    noImageLabel.textContent = "NO IMAGE";
+    noImageLabel.hidden = true;
+    image.addEventListener("error", () => {
+      image.hidden = true;
+      noImageLabel.hidden = false;
+      imageFrame.classList.add("is-no-image");
+    }, { once: true });
+
     // 横向きの画像だけ回転させる
     image.addEventListener("load", () => {
       const isLandscape = image.naturalWidth > image.naturalHeight;
@@ -211,7 +223,7 @@ export function initCardList({ getCards, openCardModal, onOwnedChange }) {
       }
     });
 
-    imageFrame.appendChild(image);
+    imageFrame.append(image, noImageLabel);
 
     // カード番号
     const number = document.createElement("p");

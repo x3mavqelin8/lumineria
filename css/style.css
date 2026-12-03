@@ -833,6 +833,28 @@ main {
   border-radius: 0;
 }
 
+/* 画像未登録・読み込み失敗時の表示 */
+.card-image-frame.is-no-image {
+  display: flex;
+  min-height: 180px;
+  aspect-ratio: 5 / 7;
+  align-items: center;
+  justify-content: center;
+  background: #f7f1f5;
+}
+
+.card-image-frame .no-image-label {
+  padding: 8px 14px;
+  color: #a58b9a;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.card-image-frame .no-image-label[hidden] {
+  display: none;
+}
+
 /* 横向きカードだけ90度回転 */
 .card-image-frame .card-image.is-landscape {
   position: absolute;
