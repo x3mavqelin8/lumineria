@@ -492,6 +492,31 @@ main {
   cursor: default;
 }
 
+
+/* モーダル：画像がない場合 */
+.modal-card-image-button.is-no-image {
+  display: flex;
+  width: min(100%, 220px);
+  min-height: 300px;
+  aspect-ratio: 5 / 7;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: #f7f1f5;
+}
+
+.modal-no-image-label {
+  padding: 8px 14px;
+  color: #a58b9a;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.modal-no-image-label[hidden] {
+  display: none !important;
+}
+
 .modal-card-image {
   display: block;
   width: auto;
