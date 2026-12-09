@@ -14,6 +14,29 @@ const modalCardImageButton = document.getElementById("modal-card-image-button");
 const modalCardImage = document.getElementById("modal-card-image");
 const modalCardImageHint = document.querySelector(".modal-card-image-hint");
 
+// モーダル用のNO IMAGE表示
+const modalNoImageLabel = document.createElement("span");
+modalNoImageLabel.className = "modal-no-image-label";
+modalNoImageLabel.textContent = "NO IMAGE";
+modalNoImageLabel.hidden = true;
+modalCardImageButton.appendChild(modalNoImageLabel);
+
+// 画像を切り替えるたびにNO IMAGE表示をリセット
+function setModalCardImage(src, alt) {
+  modalCardImage.hidden = false;
+  modalNoImageLabel.hidden = true;
+  modalCardImageButton.classList.remove("is-no-image");
+  modalCardImage.src = src;
+  modalCardImage.alt = alt;
+}
+
+// 表面・裏面のどちらも読み込めなければNO IMAGEを表示
+modalCardImage.addEventListener("error", () => {
+  modalCardImage.hidden = true;
+  modalNoImageLabel.hidden = false;
+  modalCardImageButton.classList.add("is-no-image");
+});
+
 const modalPrevCard = document.getElementById("modal-prev-card");
 const modalNextCard = document.getElementById("modal-next-card");
 
@@ -104,11 +127,9 @@ function renderCard(card, preserveFace = false) {
 
   // 表面・裏面の画像を表示
   if (showingBack) {
-    modalCardImage.src = backImagePath;
-    modalCardImage.alt = "カード裏面";
+    setModalCardImage(backImagePath, "カード裏面");
   } else {
-    modalCardImage.src = frontImagePath;
-    modalCardImage.alt = "カード表面";
+    setModalCardImage(frontImagePath, "カード表面");
   }
 
   // 裏面画像への切り替え
@@ -173,6 +194,7 @@ export function initCardModal({ onSaved }) {
     renderCard(card);
 
     cardModal.hidden = false;
+    updateNavigationButtons();
   }
 
   // 前後移動
@@ -201,6 +223,7 @@ export function initCardModal({ onSaved }) {
     // 現在の表面・裏面の状態を維持して切り替え
     currentCardIndex = nextIndex;
     renderCard(nextCard, true);
+    updateNavigationButtons();
   }
 
   // 前のカード
@@ -250,8 +273,10 @@ export function initCardModal({ onSaved }) {
 
     console.log("切り替え先:", imagePath);
 
-    modalCardImage.src = imagePath;
-    modalCardImage.alt = showingBack ? "カード裏面" : "カード表面";
+    setModalCardImage(
+      imagePath,
+      showingBack ? "カード裏面" : "カード表面",
+    );
 
     modalCardImageButton.setAttribute(
       "aria-label",
