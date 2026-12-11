@@ -124,28 +124,36 @@ for (const row of rows) {
 
   let target;
 
-  // 通常／パラレルをカード番号の★で明確に判定
-  target = candidates.find((card) => Boolean(card.isParallel) === isParallel);
+  // 通常／パラレルをカード番号の★で判定する。
+  // 同じ番号の反対バリエーションしか存在しない場合は、
+  // 別カードとして新規登録する（例: E2-40 があり E2-40★ がない）。
+  const sameVariantCandidates = candidates.filter(
+    (card) => Boolean(card.isParallel) === isParallel,
+  );
 
-  if (!target && candidates.length > 1) {
-    target = candidates.find((card) => {
+  target = sameVariantCandidates[0];
+
+  // 同じバリエーションの候補が複数ある場合だけ、レアリティで絞り込む。
+  if (!target && sameVariantCandidates.length > 1) {
+    target = sameVariantCandidates.find((card) => {
       return (
         (rarityCode && card.rarityCode === rarityCode) ||
         (excelRarity && card.rarity === excelRarity)
       );
     });
-  }
 
-  // 既存カードが見つからなければ新規登録
-  if (!target) {
-    if (candidates.length > 0) {
+    if (!target) {
       skippedCount++;
       skippedRows.push(
-        `${cardNumber}: 既存カードをレアリティで特定できないためスキップ`,
+        `${cardNumber}: 同じバリエーションの既存カードをレアリティで特定できないためスキップ`,
       );
       continue;
     }
+  }
 
+  // 同じバリエーションが存在しない場合は新規登録。
+  // 反対バリエーションが存在していてもスキップしない。
+  if (!target) {
     const series = text(row["弾数"]);
 
     target = {
